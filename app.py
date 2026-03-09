@@ -8,6 +8,12 @@ import numpy as np
 IMG_SIZE = 150
 device = torch.device("cpu")
 
+st.set_page_config(
+    page_title="Pneumonia Detection AI",
+    page_icon="🩺",
+    layout="centered"
+)
+
 class CNN(nn.Module):
     def __init__(self):
         super(CNN, self).__init__()
@@ -65,7 +71,8 @@ transform = transforms.Compose([
     transforms.Normalize([0.5,0.5,0.5],[0.5,0.5,0.5])
 ])
 
-st.title("🩺 Pneumonia Detection (CNN)")
+st.title("🩺 Pneumonia Detection using Deep Learning")
+st.write("Upload a chest X-ray image to check for Pneumonia.")
 
 file = st.file_uploader("Upload X-ray", type=["jpg","png","jpeg"])
 
@@ -79,7 +86,16 @@ if file:
         output = torch.sigmoid(model(img))
         prediction = output.item()
 
+    confidence = prediction * 100
+
+    st.subheader("Prediction Result")
+
     if prediction > 0.5:
         st.error("🔴 Pneumonia Detected")
+        st.write(f"Confidence: {confidence:.2f}%")
+        st.progress(int(confidence))
     else:
+        normal_conf = 100 - confidence
         st.success("🟢 Normal")
+        st.write(f"Confidence: {(100-confidence):.2f}%")
+        st.progress(int(normal_conf))
